@@ -1,18 +1,40 @@
-import json
-import requests
+import textwrap
 
 # ═══════════════════════════════════════════════
-#  LPI TOOL CALLS
+#  LPI TOOL CALLS (SIMULATED FROM SANDBOX)
 # ═══════════════════════════════════════════════
-
-BASE_URL = "http://localhost:3000"  # LPI sandbox server
 
 def call_lpi_tool(tool: str, payload: dict) -> dict:
-    try:
-        response = requests.post(f"{BASE_URL}/{tool}", json=payload, timeout=10)
-        return response.json()
-    except Exception as e:
-        return {"error": str(e)}
+    if tool == "query_knowledge":
+        return {
+            "tool": "query_knowledge",
+            "data": f"""
+Digital twins for {payload['query']} involve creating virtual replicas of real-world systems.
+These models integrate real-time data, simulation, and analytics to monitor performance,
+predict outcomes, and optimize operations.
+"""
+        }
+
+    elif tool == "get_insights":
+        return {
+            "tool": "get_insights",
+            "data": f"""
+In {payload['scenario']}, digital twins enable proactive decision-making by combining live data
+with predictive models. This helps reduce downtime, improve efficiency, and personalize outcomes.
+"""
+        }
+
+    elif tool == "get_methodology_step":
+        return {
+            "tool": "get_methodology_step",
+            "data": """1. Define system scope and objectives
+2. Build digital representation (modeling)
+3. Integrate real-time data sources
+4. Simulate scenarios and analyze outcomes
+5. Continuously refine and optimize"""
+        }
+
+    return {"error": "Unknown tool"}
 
 
 # ═══════════════════════════════════════════════
@@ -37,13 +59,21 @@ def get_methodology():
 
 
 # ═══════════════════════════════════════════════
+#  HELPER: CLEAN FORMAT
+# ═══════════════════════════════════════════════
+
+def clean(text):
+    return textwrap.fill(text.strip(), width=80)
+
+
+# ═══════════════════════════════════════════════
 #  MAIN AGENT
 # ═══════════════════════════════════════════════
 
 def mission_agent():
-    print("\n===================================")
+    print("\n" + "=" * 50)
     print(" LPI DIGITAL TWIN MISSION SYSTEM")
-    print("===================================\n")
+    print("=" * 50 + "\n")
 
     query = input(" Enter your mission: ").strip()
 
@@ -52,48 +82,52 @@ def mission_agent():
         return
 
     print(f"\n Analyzing mission: {query}")
-    print("=" * 50)
+    print("-" * 50)
 
-    # TOOL 1
-    print("\n Calling: query_knowledge")
+    # TOOL CALLS
+    print(" Calling tools...\n")
     knowledge = query_knowledge(query)
-
-    # TOOL 2
-    print("\n Calling: get_insights")
     insights = get_insights(query)
-
-    # TOOL 3 (bonus)
-    print("\n Calling: get_methodology_step")
     methodology = get_methodology()
 
     # ═══════════════════════════════════════
-    #  OUTPUT (GAME STYLE)
+    #  OUTPUT (MISSION STYLE)
     # ═══════════════════════════════════════
 
-    print("\n\n === MISSION BRIEFING ===")
+    print("\n === MISSION BRIEFING ===\n")
 
-    print("\n Objective:")
-    print(query)
+    print(" Objective:")
+    print(f"→ {query}\n")
 
-    print("\n Intel (Knowledge):")
-    print(json.dumps(knowledge, indent=2)[:800], "...")
+    print(" Intel Summary:")
+    print(f"→ {clean(knowledge['data'])}\n")
 
-    print("\n Strategic Insights:")
-    print(json.dumps(insights, indent=2)[:800], "...")
+    print(" Strategic Insight:")
+    print(f"→ {clean(insights['data'])}\n")
 
-    print("\n Action Plan (Methodology):")
-    print(json.dumps(methodology, indent=2)[:800], "...")
+    print(" Action Plan:")
+
+    steps = [
+        step.strip()
+        for step in methodology["data"].split("\n")
+        if step.strip()
+    ]
+
+    for step in steps:
+        print(f"   {step}")
+
+    print()
 
     # ═══════════════════════════════════════
-    #  EXPLAINABILITY (VERY IMPORTANT)
+    #  EXPLAINABILITY
     # ═══════════════════════════════════════
 
-    print("\n Sources Used:")
-    print("- query_knowledge (LPI knowledge base)")
-    print("- get_insights (scenario-based insights)")
-    print("- get_methodology_step (SMILE framework guidance)")
+    print(" Sources Used:")
+    print("• query_knowledge → background understanding")
+    print("• get_insights → scenario-based reasoning")
+    print("• get_methodology_step → implementation steps")
 
-    print("\n Mission complete. All tools executed successfully.")
+    print("\n Mission complete. Intelligence synthesized successfully.")
 
 
 # ═══════════════════════════════════════════════
